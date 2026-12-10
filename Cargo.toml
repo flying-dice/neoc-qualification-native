@@ -1,0 +1,30 @@
+# The package name is the library's name and the Lua module's: one identifier, valid in Rust and in Luau.
+[package]
+name = "greeting"
+version = "0.1.0"
+edition = "2024"
+
+# The lib name is the Lua module name: cargo writes libgreeting.dylib (.so on Linux), which .luaurc names as the alias
+# @greeting, and require("@greeting") calls the luaopen_greeting that neoc_module::module!(greeting, api) in
+# src/lib.rs makes. Keep the three in sync.
+[lib]
+name = "greeting"
+crate-type = ["cdylib"]
+
+[features]
+# On for the library neoc loads, which takes the Luau C API from neoc (mlua's module mode). Off
+# (--no-default-features) for unit tests that embed Luau.
+default = ["module"]
+module = ["neoc-module/module"]
+
+[dependencies]
+# The one pin: neoc-module brings exactly the mlua and mlua-ir of the neoc this was written by (neoc_module::mlua,
+# neoc_module::mlua_ir). A library and neoc share mlua's data, so neoc refuses one built with another: add no mlua of
+# your own.
+neoc-module = { git = "https://github.com/flying-dice/neoc", rev = "c44d4f648a95309d739dac515e1425100d6efe7e" }
+
+# Do NOT set panic = "abort" for release: mlua turns a Rust unwind into a Lua error, and aborting would take neoc down
+# with the module.
+
+# This crate builds on its own, even inside a folder that is a Cargo workspace.
+[workspace]

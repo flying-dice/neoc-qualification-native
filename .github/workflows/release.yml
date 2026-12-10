@@ -1,0 +1,15 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  release:
+    permissions:
+      contents: write
+      actions: read
+    uses: flying-dice/neoc/.github/workflows/native-module-release.yml@c44d4f648a95309d739dac515e1425100d6efe7e
+    with:
+      neoc: "0.3.0"
+      source-revision: "c44d4f648a95309d739dac515e1425100d6efe7e"
+      spec: false
+      kit-strict: false
